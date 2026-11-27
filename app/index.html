@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Shorts Maker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:#14161a;color:#e8eaee;font-size:15px}
+header{padding:14px 20px;background:#1c1f25;border-bottom:1px solid #2a2e36;font-size:20px;font-weight:700}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;height:calc(100vh - 56px)}
+.card{background:#1c1f25;border:1px solid #2a2e36;border-radius:10px;padding:14px;overflow:auto}
+button{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+button.sec{background:#2d323c}button:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=number],textarea{background:#12141a;color:#e8eaee;border:1px solid #333a46;border-radius:6px;padding:6px;font-family:inherit;font-size:14px}
+label{display:block;margin:8px 0 3px;color:#a9b0bd;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.clip{border:1px solid #2f3541;border-radius:8px;padding:8px;margin:8px 0;background:#161920}
+.clip textarea{width:100%;height:56px;margin-top:6px}
+.clip input[type=text]{width:78px;direction:ltr;text-align:center}
+.bar{height:10px;background:#2a2e36;border-radius:6px;overflow:hidden;margin-top:6px}.bar>div{height:100%;background:#22c55e;width:0}
+#status{margin:8px 0;color:#9fd0ff;min-height:20px}#err{color:#ff8a8a;white-space:pre-wrap}
+video{width:100%;max-height:300px;background:#000;border-radius:8px}
+.muted{color:#8a91a0;font-size:12px}
+</style></head><body>
+<header>Shorts Maker · من فيديو طويل لشورتس بكابشن</header>
+<main>
+<div class="card">
+  <div class="row"><button id="bVideo">١) اختار الفيديو</button><span id="vname" class="muted">لم يتم الاختيار</span></div>
+  <video id="vid" controls style="display:none"></video>
+  <div class="row">
+    <label style="margin:0">دقة التفريغ</label>
+    <select id="model"><option value="medium">medium (1.5GB، أسرع)</option><option value="large-v3">large-v3 (3GB، أدق)</option></select>
+    <label style="margin:0">اللغة</label>
+    <select id="lang"><option value="ar">عربي</option><option value="auto">تلقائي</option><option value="en">English</option></select>
+    <button id="bTrans" disabled>٢) فرّغ الكلام واقترح المقاطع</button>
+  </div>
+  <div class="row"><label style="margin:0">طول المقطع (ثانية): من</label><input type="number" id="cmin" value="20" style="width:64px"><label style="margin:0">مستهدف</label><input type="number" id="ctar" value="45" style="width:64px"><label style="margin:0">أقصى</label><input type="number" id="cmax" value="59" style="width:64px"><button class="sec" id="bResug" disabled>أعد الاقتراح</button></div>
+  <div id="status"></div><div class="bar"><div id="pbar"></div></div><div id="err"></div>
+  <h3>المقاطع</h3><div class="muted">القص بيتم عند سكتات الكلام. عدّل البداية والنهاية أو النص، أو شيل علامة المقطع اللي مش عاوزه.</div>
+  <div id="clips"></div>
+  <div class="row"><button class="sec" id="bAdd" disabled>+ مقطع يدوي من مكان الفيديو</button></div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">شكل الكابشن</h3>
+  <label>الخط</label><select id="font"><option>Playpen Sans Arabic</option><option>Aref Ruqaa</option><option>Aref Ruqaa Ink</option><option>Tajawal</option></select>
+  <label>النمط</label><select id="mode"><option value="word">كلمة كلمة</option><option value="phrase">جملة قصيرة مع تمييز الكلمة</option><option value="stacked">كابشن شيفو المتراكم</option></select>
+  <label>المكان</label><select id="pos"><option value="540">فوق إطار الفيديو (للعرضي)</option><option value="960">منتصف الشاشة</option><option value="1100">تحت النص بشوية</option><option value="1450">تحت</option></select>
+  <label>شكل الفيديو</label><select id="layout"><option value="blur">كامل بخلفية مغبشة</option><option value="crop">قص ليملأ الشاشة</option></select>
+  <div class="row"><div><label>الحجم</label><input type="number" id="size" value="130" style="width:80px"></div><div><label>الحدود</label><input type="number" id="outline" value="8" style="width:70px"></div><div><label>الظل</label><input type="number" id="shadow" value="2" style="width:70px"></div></div>
+  <div class="row"><div><label>اللون</label><input type="color" id="color" value="#ffffff"></div><div><label>لون الحدود</label><input type="color" id="outlineColor" value="#000000"></div><div><label>تمييز الكلمة</label><input type="color" id="hlColor" value="#ffd400"></div></div>
+  <div class="row"><label style="margin:0"><input type="checkbox" id="bold" checked> عريض</label><label style="margin:0"><input type="checkbox" id="box"> خلفية صندوق</label></div>
+  <div class="row"><button class="sec" id="bPrev" disabled>معاينة ٦ ثواني من أول مقطع محدد</button></div>
+  <hr style="border-color:#2a2e36">
+  <div class="row"><button class="sec" id="bDir">مكان الحفظ</button><span id="dname" class="muted"></span></div>
+  <div class="row"><button id="bExport" disabled>٣) صدّر المقاطع (1080×1920)</button><button class="sec" id="bCancel">إيقاف</button></div>
+  <div class="muted">أول مرة: بيتحمل whisper.cpp (حوالي 500MB) والموديل. التحميل بيكمل لو اتقطع.</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let input=null,words=[],clips=[],outDir=null;
+const STYLE_IDS=['font','mode','pos','layout','size','outline','shadow','color','outlineColor','hlColor','bold','box'];
+function getStyle(){const o={};for(const id of STYLE_IDS){const e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value;}
+ return {font:o.font,mode:o.mode,y:Number(o.pos),layout:o.layout,size:Number(o.size),outline:Number(o.outline),shadow:Number(o.shadow),color:o.color,outlineColor:o.outlineColor,hlColor:o.hlColor,bold:o.bold,box:o.box};}
+function fmt(t){const m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(1).padStart(4,'0');}
+function parse(s){s=String(s).trim();const p=s.split(':');let v=0;for(const x of p)v=v*60+parseFloat(x);return isNaN(v)?null:v;}
+function setBusy(b){['bVideo','bTrans','bResug','bAdd','bExport','bPrev'].forEach(i=>{if(b)$(i).disabled=true;});if(!b)refresh();}
+function refresh(){$('bVideo').disabled=false;$('bTrans').disabled=!input;const h=words.length>0;$('bResug').disabled=!h;$('bAdd').disabled=!h;$('bPrev').disabled=!h;$('bExport').disabled=!(h&&outDir);}
+function saveState(){const s={style:{}};for(const id of STYLE_IDS){const e=$(id);s.style[id]=e.type==='checkbox'?e.checked:e.value;}s.model=$('model').value;s.lang=$('lang').value;s.outDir=outDir;api.saveState(s);}
+function wordsIn(c){return words.filter(w=>w.e>c.s&&w.s<c.e);}
+function wordsOfClip(c){ // apply edited text
+  const base=wordsIn(c);const txt=(c.text??base.map(w=>w.t).join(' ')).trim().split(/\s+/).filter(Boolean);
+  if(!base.length)return [];
+  if(c.text===undefined||txt.join(' ')===base.map(w=>w.t).join(' '))return base;
+  if(txt.length===base.length)return base.map((w,i)=>({s:w.s,e:w.e,t:txt[i]}));
+  const a=base[0].s,b=base[base.length-1].e,tot=txt.reduce((n,t)=>n+t.length+1,0);let cur=a;
+  return txt.map(t=>{const d=(b-a)*(t.length+1)/tot;const w={s:cur,e:cur+d,t};cur+=d;return w;});
+}
+function renderClips(){const box=$('clips');box.innerHTML='';
+ clips.forEach((c,i)=>{const d=document.createElement('div');d.className='clip';
+  const base=wordsIn(c);if(c.text===undefined)c.text=base.map(w=>w.t).join(' ');
+  d.innerHTML='<div class="row"><input type="checkbox" '+(c.on?'checked':'')+'> <b>مقطع '+(i+1)+'</b> <input type="text" class="s" value="'+fmt(c.s)+'"> إلى <input type="text" class="e" value="'+fmt(c.e)+'"> <span class="muted">'+(c.e-c.s).toFixed(1)+' ث</span> <button class="sec play">تشغيل</button> <button class="sec del">حذف</button></div><textarea></textarea>';
+  const ta=d.querySelector('textarea');ta.value=c.text;ta.dir='rtl';
+  ta.oninput=()=>{c.text=ta.value;};
+  d.querySelector('input[type=checkbox]').onchange=e=>{c.on=e.target.checked;};
+  d.querySelector('.s').onchange=e=>{const v=parse(e.target.value);if(v!==null&&v<c.e){c.s=v;c.text=undefined;}renderClips();};
+  d.querySelector('.e').onchange=e=>{const v=parse(e.target.value);if(v!==null&&v>c.s){c.e=v;c.text=undefined;}renderClips();};
+  d.querySelector('.play').onclick=()=>{const v=$('vid');v.currentTime=c.s;v.play();const stop=()=>{if(v.currentTime>=c.e){v.pause();v.removeEventListener('timeupdate',stop);}};v.addEventListener('timeupdate',stop);};
+  d.querySelector('.del').onclick=()=>{clips.splice(i,1);renderClips();};
+  box.appendChild(d);});}
+function mkClips(list){return list.map(c=>({s:c.s,e:c.e,on:true,text:undefined}));}
+function err(m){$('err').textContent=m||'';}
+api.on('progress',p=>{
+ $('status').textContent=p.label+(p.pct!=null&&p.stage!=='audio'?' '+Math.round(p.pct*100)+'%':'')+(p.stage==='download'&&p.total?' ('+(p.got/1e6).toFixed(0)+'/'+(p.total/1e6).toFixed(0)+' MB)':'');
+ let pct=p.pct||0;if(p.stage==='export'&&p.total)pct=(p.idx+pct)/p.total;$('pbar').style.width=(pct*100)+'%';});
+$('bVideo').onclick=async()=>{const f=await api.pickVideo();if(!f)return;input=f;words=[];clips=[];renderClips();$('vname').textContent=f;
+ const v=$('vid');v.style.display='block';v.src='file:///'+f.replace(/\\/g,'/');
+ v.onloadedmetadata=()=>{if(v.videoWidth&&v.videoHeight>v.videoWidth&&$('pos').value==='540')$('pos').value='1100';};refresh();};
+$('bDir').onclick=async()=>{const d=await api.pickDir();if(d){outDir=d;$('dname').textContent=d;saveState();refresh();}};
+$('bTrans').onclick=async()=>{err('');setBusy(true);saveState();
+ const r=await api.transcribe({input,model:$('model').value,lang:$('lang').value});
+ if(!r.ok){err('خطأ: '+r.error);$('status').textContent='';setBusy(false);return;}
+ words=r.words;const sg=await api.suggest(words,{min:+$('cmin').value,target:+$('ctar').value,max:+$('cmax').value});
+ clips=mkClips(sg);renderClips();$('status').textContent='تم التفريغ ('+words.length+' كلمة، '+(r.used==='gpu'?'على الكارت':'على المعالج')+'). راجع النص وعدّل أي غلطة قبل التصدير.';$('pbar').style.width='0';setBusy(false);};
+$('bResug').onclick=async()=>{const sg=await api.suggest(words,{min:+$('cmin').value,target:+$('ctar').value,max:+$('cmax').value});clips=mkClips(sg);renderClips();};
+$('bAdd').onclick=()=>{const t=$('vid').currentTime||0;clips.push({s:t,e:Math.min(t+30,$('vid').duration||t+30),on:true,text:undefined});clips.sort((a,b)=>a.s-b.s);renderClips();};
+function selected(){return clips.filter(c=>c.on).map(c=>({s:c.s,e:c.e,words:wordsOfClip(c)}));}
+$('bPrev').onclick=async()=>{err('');const sel=selected();if(!sel.length){err('اختار مقطع');return;}const c=sel[0];c.e=Math.min(c.e,c.s+6);c.words=c.words.filter(w=>w.s<c.e);
+ setBusy(true);saveState();const r=await api.exportClips({input,outDir,clips:[c],style:getStyle(),preview:true});if(!r.ok)err('خطأ: '+r.error);$('status').textContent=r.ok?'اتفتحت المعاينة':'';setBusy(false);};
+$('bExport').onclick=async()=>{err('');const sel=selected();if(!sel.length){err('مفيش مقاطع محددة');return;}setBusy(true);saveState();
+ const r=await api.exportClips({input,outDir,clips:sel,style:getStyle()});
+ if(!r.ok){err('خطأ: '+r.error+(r.files.length?'\nاتصدّر '+r.files.length+' مقطع قبل الخطأ':''));}else{$('status').textContent='خلص: '+r.files.length+' مقطع في '+outDir;api.openPath(outDir);}
+ $('pbar').style.width=r.ok?'100%':'0';setBusy(false);};
+$('bCancel').onclick=()=>api.cancel();
+STYLE_IDS.concat(['model','lang']).forEach(id=>$(id).addEventListener('change',saveState));
+(async()=>{const s=await api.loadState();if(s.style)for(const id of STYLE_IDS){const e=$(id);if(s.style[id]===undefined)continue;if(e.type==='checkbox')e.checked=s.style[id];else e.value=s.style[id];}
+ if(s.model)$('model').value=s.model;if(s.lang)$('lang').value=s.lang;if(s.outDir){outDir=s.outDir;$('dname').textContent=outDir;}refresh();})();
+</script></body></html>
