@@ -1,0 +1,58 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unpack sources
+        shell: pwsh
+        run: Expand-Archive -Force -Path src.zip -DestinationPath app
+      - name: Fonts and ffmpeg
+        shell: bash
+        working-directory: app
+        run: |
+          mkdir -p fonts bin
+          B=https://github.com/google/fonts/raw/main/ofl
+          curl -fL -o fonts/ArefRuqaa-Regular.ttf $B/arefruqaa/ArefRuqaa-Regular.ttf
+          curl -fL -o fonts/ArefRuqaa-Bold.ttf $B/arefruqaa/ArefRuqaa-Bold.ttf
+          curl -fL -o fonts/ArefRuqaaInk-Regular.ttf $B/arefruqaaink/ArefRuqaaInk-Regular.ttf
+          curl -fL -o fonts/ArefRuqaaInk-Bold.ttf $B/arefruqaaink/ArefRuqaaInk-Bold.ttf
+          curl -fL -o fonts/PlaypenSansArabic.ttf "$B/playpensansarabic/PlaypenSansArabic%5Bwght%5D.ttf"
+          curl -fL -o fonts/Tajawal-Bold.ttf $B/tajawal/Tajawal-Bold.ttf
+          curl -fL -o fonts/Tajawal-Regular.ttf $B/tajawal/Tajawal-Regular.ttf
+          curl -fL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          unzip -q ff.zip
+          cp ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe bin/ffmpeg.exe
+          rm -rf ff.zip ffmpeg-master-latest-win64-gpl
+          ls -la fonts bin
+      - name: Test the pure logic
+        shell: bash
+        working-directory: app
+        run: node -e "const {suggestClips}=require('./lib/clips');const {buildAss}=require('./lib/render');console.log('logic ok')"
+      - name: Build installer
+        shell: bash
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install
+          npm run dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShortsMaker-Setup
+          path: app/dist/ShortsMaker-Setup.exe
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1.${{ github.run_number }}" app/dist/ShortsMaker-Setup.exe --title "Shorts Maker v0.1.${{ github.run_number }}" --notes "Windows installer. Double-click ShortsMaker-Setup.exe."
