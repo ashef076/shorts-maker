@@ -13,9 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Unpack sources
-        shell: pwsh
-        run: Expand-Archive -Force -Path src.zip -DestinationPath app
       - name: Fonts and ffmpeg
         shell: bash
         working-directory: app
