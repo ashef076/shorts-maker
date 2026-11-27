@@ -1,0 +1,18 @@
+{
+  "name": "shorts-maker",
+  "productName": "Shorts Maker",
+  "version": "0.1.0",
+  "description": "Long video to 9:16 Shorts with Arabic captions",
+  "main": "main.js",
+  "author": "Instinct",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.shefo.shortsmaker",
+    "productName": "Shorts Maker",
+    "files": ["main.js", "preload.js", "index.html", "lib/**/*"],
+    "extraResources": [{ "from": "bin", "to": "bin" }, { "from": "fonts", "to": "fonts" }],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "artifactName": "ShortsMaker-Setup.exe" }
+  }
+}
